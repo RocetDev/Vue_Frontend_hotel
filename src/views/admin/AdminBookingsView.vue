@@ -50,7 +50,8 @@ function clientName(b) {
 }
 
 // Подтверждение оплаты: PATCH меняет статус на confirmed.
-async function confirm(booking) {
+// (нельзя называть confirm — затенит window.confirm, который нужен в cancel())
+async function confirmPayment(booking) {
   try {
     await api(`/bookings/${booking.id}/`, {
       method: 'PATCH',
@@ -65,7 +66,7 @@ async function confirm(booking) {
 
 // Отмена брони: на бэкенде DELETE не удаляет запись, а ставит статус «Отменена».
 async function cancel(booking) {
-  if (!confirm('Отменить эту бронь?')) return
+  if (!window.confirm('Отменить эту бронь?')) return
   try {
     await api(`/bookings/${booking.id}/`, { method: 'DELETE' })
     toast.success('Бронь отменена')
@@ -120,7 +121,7 @@ async function cancel(booking) {
         <button
           v-if="b.status === 'pending_payment'"
           class="btn btn-sm"
-          @click="confirm(b)"
+          @click="confirmPayment(b)"
         >
           Подтвердить оплату
         </button>
